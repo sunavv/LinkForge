@@ -39,9 +39,6 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const user = await getSessionUser();
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
 
     const { originalUrl, customAlias, password, expiresAt } = await request.json();
 
@@ -133,7 +130,7 @@ export async function POST(request: Request) {
     // Save URL to database
     const newUrl = await prisma.url.create({
       data: {
-        userId: user.id,
+        userId: user?.id || null,
         originalUrl: urlString,
         shortCode,
         password: hashedPassword,

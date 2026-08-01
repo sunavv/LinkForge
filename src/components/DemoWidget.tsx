@@ -8,18 +8,39 @@ export default function DemoWidget() {
   const [shortUrl, setShortUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleShorten = (e: React.FormEvent) => {
+  const handleShorten = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!url.trim()) return;
 
     setLoading(true);
-    setTimeout(() => {
-      const code = Math.random().toString(36).substring(2, 8);
+    setError("");
+    setShortUrl("");
+
+    try {
+      const res = await fetch("/api/urls", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ originalUrl: url.trim() }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || "Failed to shorten link");
+        setLoading(false);
+        return;
+      }
+
       const base = typeof window !== "undefined" ? window.location.origin : "https://linkforge.co";
-      setShortUrl(`${base}/${code}`);
+      setShortUrl(`${base}/${data.url.shortCode}`);
+    } catch (err) {
+      console.error(err);
+      setError("Failed to connect to the server.");
+    } finally {
       setLoading(false);
-    }, 600);
+    }
   };
 
   const handleCopy = () => {
@@ -51,6 +72,10 @@ export default function DemoWidget() {
           {loading ? "Shortening..." : "Shorten"}
         </button>
       </form>
+
+      {error && (
+        <p className="text-red-400 text-[10px] text-left ml-1 font-medium">{error}</p>
+      )}
 
       {shortUrl && (
         <div className="p-3 bg-slate-900/60 border border-slate-850 rounded-lg flex items-center justify-between gap-3 text-left">
