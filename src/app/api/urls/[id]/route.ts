@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
-import bcrypt from "bcryptjs";
+import { getSessionUser, hashPassword } from "@/lib/auth";
 
 // Helper to check ownership of the URL
 async function checkOwnership(urlId: string, userId: string) {
@@ -87,7 +86,7 @@ export async function PATCH(
     if (clearPassword) {
       updateData.password = null;
     } else if (password && password.trim().length > 0) {
-      updateData.password = await bcrypt.hash(password.trim(), 10);
+      updateData.password = await hashPassword(password.trim());
     }
 
     // Handle expiration date

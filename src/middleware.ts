@@ -28,8 +28,8 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Protect URL management API routes
-  if (pathname.startsWith("/api/urls")) {
+  // Protect URL management API routes (except password verification for redirections)
+  if (pathname.startsWith("/api/urls") && pathname !== "/api/urls/verify-password") {
     const token = request.cookies.get("auth_token")?.value;
 
     if (!token) {

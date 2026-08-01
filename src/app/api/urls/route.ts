@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionUser, hashPassword } from "@/lib/auth";
 import { generateUniqueShortCode } from "@/lib/shortcode";
-import bcrypt from "bcryptjs";
 
 // GET: Fetch all shortened URLs for the logged-in user
 export async function GET(request: Request) {
@@ -109,7 +108,7 @@ export async function POST(request: Request) {
     // Hash link protection password if provided
     let hashedPassword = null;
     if (password && password.trim().length > 0) {
-      hashedPassword = await bcrypt.hash(password.trim(), 10);
+      hashedPassword = await hashPassword(password.trim());
     }
 
     // Parse expiration date

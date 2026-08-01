@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { recordUrlClick } from "@/lib/record";
 import { headers } from "next/headers";
-import bcrypt from "bcryptjs";
+import { verifyPassword } from "@/lib/auth";
 
 export async function POST(request: Request) {
   try {
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     }
 
     // Verify password
-    const isPasswordValid = await bcrypt.compare(password.trim(), url.password);
+    const isPasswordValid = await verifyPassword(password.trim(), url.password);
     if (!isPasswordValid) {
       return NextResponse.json(
         { error: "Incorrect password" },

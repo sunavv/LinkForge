@@ -60,7 +60,7 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
 
   // QR Code Modal State
   const [qrUrl, setQrUrl] = useState<ShortUrl | null>(null);
-  const [qrColor, setQrColor] = useState("000000"); // Hex representation without #
+  const [qrColor, setQrColor] = useState("000000");
 
   // Edit Modal State
   const [editUrl, setEditUrl] = useState<ShortUrl | null>(null);
@@ -74,7 +74,6 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
 
   const baseOrigin = typeof window !== "undefined" ? window.location.origin : "https://linkforge.co";
 
-  // Fetch user shortened URLs
   const fetchUrls = async (query = "") => {
     try {
       const res = await fetch(`/api/urls?search=${encodeURIComponent(query)}`);
@@ -132,12 +131,10 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
       setCustomAlias("");
       setLinkPassword("");
       setExpiresAt("");
-      
-      // Refresh list
       fetchUrls(search);
     } catch (err) {
       console.error(err);
-      setFormError("An unexpected error occurred. Please try again.");
+      setFormError("An unexpected error occurred.");
     } finally {
       setCreating(false);
     }
@@ -151,12 +148,10 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this shortened link?")) return;
+    if (!confirm("Are you sure you want to delete this link?")) return;
 
     try {
-      const res = await fetch(`/api/urls/${id}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(`/api/urls/${id}`, { method: "DELETE" });
       if (res.ok) {
         fetchUrls(search);
       } else {
@@ -181,7 +176,7 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
 
   const openQrModal = (url: ShortUrl) => {
     setQrUrl(url);
-    setQrColor("000000"); // default black
+    setQrColor("000000");
   };
 
   const openEditModal = (url: ShortUrl) => {
@@ -248,283 +243,259 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
       document.body.removeChild(a);
       window.URL.revokeObjectURL(blobUrl);
     } catch (e) {
-      console.error("Failed to download QR code image", e);
+      console.error(e);
     }
   };
 
-  // Stats derivation
   const totalLinks = urls.length;
   const totalClicks = urls.reduce((acc, curr) => acc + curr.clicks, 0);
   const mostVisited = urls.length > 0 ? [...urls].sort((a, b) => b.clicks - a.clicks)[0] : null;
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col">
-      {/* Header */}
-      <header className="w-full max-w-7xl mx-auto px-6 py-5 flex items-center justify-between border-b border-slate-900/60 backdrop-blur-md">
-        <Link href="/dashboard" className="flex items-center gap-2 group">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-violet-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-500/20 group-hover:scale-105 transition-transform">
-            <Link2 className="w-4 h-4 text-white" />
+    <div className="min-h-screen bg-slate-950 flex flex-col font-sans">
+      {/* Minimal Header */}
+      <header className="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between border-b border-slate-900">
+        <Link href="/dashboard" className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded bg-slate-900 border border-slate-800 flex items-center justify-center">
+            <Link2 className="w-3.5 h-3.5 text-violet-400" />
           </div>
-          <span className="text-lg font-bold text-white">LinkForge</span>
+          <span className="text-sm font-semibold tracking-tight text-white">LinkForge</span>
         </Link>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-6">
           <div className="text-right hidden sm:block">
-            <p className="text-xs text-slate-400">Signed in as</p>
-            <p className="text-sm font-semibold text-white">{user.name}</p>
+            <p className="text-[10px] text-slate-500 font-medium">Signed in as</p>
+            <p className="text-xs font-semibold text-slate-300">{user.name}</p>
           </div>
           <button
             onClick={handleLogout}
-            className="flex items-center gap-1.5 border border-slate-900 hover:border-slate-800 text-slate-400 hover:text-white px-3 py-2 rounded-xl text-xs font-semibold transition-all bg-slate-900/20"
+            className="text-[11px] font-semibold text-slate-500 hover:text-slate-200 transition-colors flex items-center gap-1 cursor-pointer"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
             Logout
           </button>
         </div>
       </header>
 
-      {/* Main Content Dashboard */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-6 py-10 space-y-10">
+      {/* Main Workspace */}
+      <main className="flex-1 w-full max-w-6xl mx-auto px-6 py-8 space-y-8">
         
-        {/* Stats Panel */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div className="bg-slate-900/40 backdrop-blur-md border border-slate-900 p-6 rounded-2xl">
-            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Total Links</p>
-            <h2 className="text-3xl font-extrabold text-white mt-2">{totalLinks}</h2>
+        {/* Minimal Stats */}
+        <section className="grid grid-cols-3 gap-6">
+          <div className="border border-slate-900 p-4 rounded-lg bg-slate-900/10">
+            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Links</p>
+            <h2 className="text-xl font-bold text-white mt-1">{totalLinks}</h2>
           </div>
           
-          <div className="bg-slate-900/40 backdrop-blur-md border border-slate-900 p-6 rounded-2xl">
-            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Total Clicks</p>
-            <h2 className="text-3xl font-extrabold text-white mt-2">{totalClicks}</h2>
+          <div className="border border-slate-900 p-4 rounded-lg bg-slate-900/10">
+            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Clicks</p>
+            <h2 className="text-xl font-bold text-white mt-1">{totalClicks}</h2>
           </div>
 
-          <div className="bg-slate-900/40 backdrop-blur-md border border-slate-900 p-6 rounded-2xl">
-            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Most Visited Link</p>
+          <div className="border border-slate-900 p-4 rounded-lg bg-slate-900/10">
+            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Top Link</p>
             {mostVisited ? (
-              <div className="mt-2 min-w-0">
-                <h2 className="text-3xl font-extrabold text-violet-400 truncate">{mostVisited.shortCode}</h2>
-                <p className="text-xs text-slate-400 mt-1 truncate">{mostVisited.clicks} clicks</p>
-              </div>
+              <p className="text-xs font-semibold text-violet-400 mt-1.5 truncate">
+                /{mostVisited.shortCode} ({mostVisited.clicks})
+              </p>
             ) : (
-              <h2 className="text-lg font-bold text-slate-600 mt-3">No clicks logged</h2>
+              <p className="text-xs text-slate-600 mt-1.5">-</p>
             )}
           </div>
         </section>
 
-        {/* Dashboard Actions and Table */}
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
-          {/* Create URL Form */}
-          <div className="bg-slate-900/40 backdrop-blur-md border border-slate-900 p-6 rounded-2xl h-fit space-y-6">
-            <div className="flex items-center gap-2 pb-4 border-b border-slate-900">
-              <Plus className="w-5 h-5 text-violet-400" />
-              <h3 className="text-lg font-bold text-white">Shorten a URL</h3>
-            </div>
+          {/* Create Form */}
+          <div className="border border-slate-900 p-5 rounded-lg space-y-5 h-fit bg-slate-900/5">
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider pb-3 border-b border-slate-900 flex items-center gap-1.5">
+              <Plus className="w-4 h-4 text-slate-500" />
+              Shorten link
+            </h3>
 
             <form onSubmit={handleCreate} className="space-y-4">
-              {/* Target URL */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Target URL</label>
+              <div className="space-y-1">
+                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Destination URL</label>
                 <input
                   type="text"
                   value={originalUrl}
                   onChange={(e) => setOriginalUrl(e.target.value)}
-                  placeholder="https://example.com/very-long-path-name"
-                  className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder-slate-600 text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                  placeholder="https://example.com/long-link"
+                  className="w-full bg-slate-950 border border-slate-900 rounded px-3 py-2 text-white placeholder-slate-700 text-xs focus:outline-none focus:border-slate-800"
                 />
               </div>
 
-              {/* Custom Alias */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Custom Alias (Optional)</label>
+              <div className="space-y-1">
+                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Custom Alias</label>
                 <input
                   type="text"
                   value={customAlias}
                   onChange={(e) => setCustomAlias(e.target.value)}
-                  placeholder="e.g. promo-page"
-                  className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder-slate-600 text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                  placeholder="alias (optional)"
+                  className="w-full bg-slate-950 border border-slate-900 rounded px-3 py-2 text-white placeholder-slate-700 text-xs focus:outline-none focus:border-slate-800"
                 />
               </div>
 
-              {/* Password protection */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Password Gate (Optional)</label>
+              <div className="space-y-1">
+                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Password Protected</label>
                 <input
                   type="password"
                   value={linkPassword}
                   onChange={(e) => setLinkPassword(e.target.value)}
-                  placeholder="Password-protect link"
-                  className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder-slate-600 text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                  placeholder="passcode (optional)"
+                  className="w-full bg-slate-950 border border-slate-900 rounded px-3 py-2 text-white placeholder-slate-700 text-xs focus:outline-none focus:border-slate-800"
                 />
               </div>
 
-              {/* Expiry date */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Link Expiry Date (Optional)</label>
+              <div className="space-y-1">
+                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Expiry Date</label>
                 <input
                   type="date"
                   value={expiresAt}
                   min={new Date().toISOString().split("T")[0]}
                   onChange={(e) => setExpiresAt(e.target.value)}
-                  className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder-slate-600 text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                  className="w-full bg-slate-950 border border-slate-900 rounded px-3 py-2 text-white placeholder-slate-700 text-xs focus:outline-none focus:border-slate-800"
                 />
               </div>
 
-              {formError && <p className="text-red-400 text-xs font-medium">{formError}</p>}
-              {formSuccess && <p className="text-emerald-400 text-xs font-medium">{formSuccess}</p>}
+              {formError && <p className="text-red-400 text-[10px] font-medium">{formError}</p>}
+              {formSuccess && <p className="text-emerald-400 text-[10px] font-medium">{formSuccess}</p>}
 
               <button
                 type="submit"
                 disabled={creating || !originalUrl.trim()}
-                className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-violet-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full bg-white hover:bg-slate-200 text-slate-950 font-semibold py-2.5 px-4 rounded text-xs transition-colors disabled:opacity-50"
               >
-                {creating ? (
-                  <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                ) : (
-                  "Create Short Link"
-                )}
+                {creating ? "Creating..." : "Shorten"}
               </button>
             </form>
           </div>
 
-          {/* Links List Panel */}
-          <div className="lg:col-span-2 bg-slate-900/40 backdrop-blur-md border border-slate-900 p-6 rounded-2xl space-y-6">
-            
-            {/* List Header & Search */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-900">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <Plus className="w-5 h-5 rotate-45 text-slate-500" />
-                Shortened Links
+          {/* Links List */}
+          <div className="lg:col-span-2 border border-slate-900 p-5 rounded-lg space-y-5 bg-slate-900/5">
+            <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-900">
+              <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                <Link2 className="w-4 h-4 text-slate-500" />
+                Active links
               </h3>
               
-              {/* Search Bar */}
               <div className="relative">
-                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
+                <Search className="w-3.5 h-3.5 text-slate-600 absolute left-2.5 top-2.5" />
                 <input
                   type="text"
                   value={search}
                   onChange={handleSearchChange}
-                  placeholder="Search URLs or short codes..."
-                  className="bg-slate-950 border border-slate-800 rounded-xl py-2 pl-9 pr-4 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-violet-500 w-full sm:w-60 transition-colors"
+                  placeholder="Filter links..."
+                  className="bg-slate-950 border border-slate-900 rounded py-1.5 pl-8 pr-3 text-[11px] text-white placeholder-slate-700 focus:outline-none focus:border-slate-800 w-48 sm:w-56"
                 />
               </div>
             </div>
 
-            {/* Links Table */}
             {loading ? (
               <div className="flex items-center justify-center py-20">
-                <span className="w-8 h-8 border-4 border-violet-500/20 border-t-violet-500 rounded-full animate-spin" />
+                <span className="w-6 h-6 border-2 border-violet-500/20 border-t-violet-500 rounded-full animate-spin" />
               </div>
             ) : urls.length === 0 ? (
-              <div className="text-center py-20 text-slate-600">
-                <p className="text-sm font-medium">No shortened links found</p>
-                <p className="text-xs mt-1">Shorten a URL to begin tracking</p>
+              <div className="text-center py-20 text-slate-700 text-xs">
+                No links created yet.
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-900 text-slate-500 uppercase tracking-wider font-semibold">
-                      <th className="py-3 pr-4">Short Code</th>
-                      <th className="py-3 px-4 hidden md:table-cell">Original URL</th>
-                      <th className="py-3 px-4 text-center">Clicks</th>
-                      <th className="py-3 px-4 text-center">Security</th>
-                      <th className="py-3 pl-4 text-right">Actions</th>
+                    <tr className="border-b border-slate-900 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+                      <th className="py-2.5 pr-4">Short Code</th>
+                      <th className="py-2.5 px-4 hidden md:table-cell">Original Link</th>
+                      <th className="py-2.5 px-4 text-center">Clicks</th>
+                      <th className="py-2.5 px-4 text-center">Gates</th>
+                      <th className="py-2.5 pl-4 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {urls.map((url) => (
-                      <tr key={url.id} className="border-b border-slate-900/60 hover:bg-slate-900/20 transition-colors">
-                        {/* Short code link */}
-                        <td className="py-4 pr-4 font-semibold text-white">
-                          <div className="flex items-center gap-1.5">
-                            <a
-                              href={`${baseOrigin}/${url.shortCode}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-violet-400 hover:text-violet-300 transition-colors inline-flex items-center gap-1"
-                            >
-                              {url.shortCode}
-                              <ExternalLink className="w-3 h-3 opacity-60" />
-                            </a>
-                          </div>
+                      <tr key={url.id} className="border-b border-slate-900/60 hover:bg-slate-900/10">
+                        {/* Link */}
+                        <td className="py-3 pr-4 font-semibold">
+                          <a
+                            href={`${baseOrigin}/${url.shortCode}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-violet-400 hover:underline inline-flex items-center gap-1"
+                          >
+                            /{url.shortCode}
+                            <ExternalLink className="w-3 h-3 opacity-60" />
+                          </a>
                         </td>
 
-                        {/* Original URL destination */}
-                        <td className="py-4 px-4 max-w-[200px] truncate text-slate-400 hidden md:table-cell">
+                        {/* Destination */}
+                        <td className="py-3 px-4 max-w-[150px] truncate text-slate-500 hidden md:table-cell">
                           {url.originalUrl}
                         </td>
 
-                        {/* Clicks count */}
-                        <td className="py-4 px-4 text-center text-slate-200 font-medium">
+                        {/* Clicks */}
+                        <td className="py-3 px-4 text-center text-slate-300 font-medium">
                           {url.clicks}
                         </td>
 
-                        {/* Security icons (expiry / password) */}
-                        <td className="py-4 px-4 text-center text-slate-500">
-                          <div className="inline-flex items-center gap-2">
+                        {/* Gating attributes */}
+                        <td className="py-3 px-4 text-center text-slate-600">
+                          <div className="inline-flex items-center gap-2.5 justify-center">
                             {url.password ? (
-                              <Lock className="w-3.5 h-3.5 text-indigo-400" title="Password protected" />
+                              <Lock className="w-3.5 h-3.5 text-slate-400" title="Password gated" />
                             ) : (
-                              <Unlock className="w-3.5 h-3.5 opacity-30" />
+                              <Unlock className="w-3.5 h-3.5 opacity-20" />
                             )}
                             {url.expiresAt ? (
-                              <Calendar className="w-3.5 h-3.5 text-fuchsia-400" title={`Expires on ${new Date(url.expiresAt).toLocaleDateString()}`} />
+                              <Calendar className="w-3.5 h-3.5 text-slate-400" title={`Expiry: ${new Date(url.expiresAt).toLocaleDateString()}`} />
                             ) : (
-                              <Calendar className="w-3.5 h-3.5 opacity-30" />
+                              <Calendar className="w-3.5 h-3.5 opacity-20" />
                             )}
                           </div>
                         </td>
 
-                        {/* Row action buttons */}
-                        <td className="py-4 pl-4 text-right">
-                          <div className="inline-flex items-center gap-2">
-                            
-                            {/* Copy button */}
+                        {/* Row Actions */}
+                        <td className="py-3 pl-4 text-right">
+                          <div className="inline-flex items-center gap-2.5">
                             <button
                               onClick={() => handleCopy(url.id, url.shortCode)}
-                              className="p-2 border border-slate-800 rounded-lg hover:border-slate-700 hover:text-white transition-colors"
-                              title="Copy Short Link"
+                              className="text-slate-400 hover:text-slate-200 cursor-pointer"
+                              title="Copy URL"
                             >
                               {copiedId === url.id ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                <Check className="w-3.5 h-3.5 text-emerald-500" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
                             </button>
 
-                            {/* QR Code trigger */}
                             <button
                               onClick={() => openQrModal(url)}
-                              className="p-2 border border-slate-800 rounded-lg hover:border-slate-700 hover:text-white transition-colors"
-                              title="Generate QR Code"
+                              className="text-slate-400 hover:text-slate-200 cursor-pointer"
+                              title="QR Code"
                             >
                               <QrCode className="w-3.5 h-3.5" />
                             </button>
 
-                            {/* Analytics Link */}
                             <Link
                               href={`/dashboard/analytics/${url.id}`}
-                              className="p-2 border border-slate-800 rounded-lg hover:border-slate-700 hover:text-white transition-colors"
-                              title="View Analytics"
+                              className="text-slate-400 hover:text-slate-200 cursor-pointer"
+                              title="Analytics"
                             >
-                              <BarChart3 className="w-3.5 h-3.5 text-fuchsia-400" />
+                              <BarChart3 className="w-3.5 h-3.5" />
                             </Link>
 
-                            {/* Edit parameters button */}
                             <button
                               onClick={() => openEditModal(url)}
-                              className="p-2 border border-slate-800 rounded-lg hover:border-slate-700 hover:text-white transition-colors"
-                              title="Edit URL Settings"
+                              className="text-slate-400 hover:text-slate-200 cursor-pointer"
+                              title="Edit"
                             >
                               <Edit className="w-3.5 h-3.5" />
                             </button>
 
-                            {/* Delete button */}
                             <button
                               onClick={() => handleDelete(url.id)}
-                              className="p-2 border border-slate-800 hover:border-red-950 rounded-lg hover:text-red-400 transition-colors"
-                              title="Delete Link"
+                              className="text-slate-500 hover:text-red-400 cursor-pointer"
+                              title="Delete"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -542,22 +513,21 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
 
       {/* --- QR Code Modal --- */}
       {qrUrl && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-6 relative shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-lg w-full max-w-xs p-5 relative shadow-2xl">
             <button
               onClick={() => setQrUrl(null)}
-              className="absolute right-4 top-4 text-slate-500 hover:text-slate-300 transition-colors"
+              className="absolute right-3.5 top-3.5 text-slate-500 hover:text-slate-300"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4.5 h-4.5" />
             </button>
 
-            <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-1.5">
               <QrCode className="w-4 h-4 text-violet-400" />
-              QR Code Generator
+              QR Generator
             </h3>
 
-            {/* QR display box */}
-            <div className="bg-white p-4 rounded-xl w-60 h-60 mx-auto flex items-center justify-center shadow-inner">
+            <div className="bg-white p-3 rounded mx-auto w-48 h-48 flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`https://api.qrserver.com/v1/create-qr-code/?size=250x250&color=${qrColor}&data=${encodeURIComponent(`${baseOrigin}/${qrUrl.shortCode}`)}`}
@@ -566,70 +536,65 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
               />
             </div>
 
-            {/* QR customization parameter colors */}
-            <div className="mt-6 space-y-2">
-              <label className="text-[10px] uppercase font-bold tracking-widest text-slate-500">QR Code Color</label>
-              <div className="flex items-center gap-3">
+            <div className="mt-5 space-y-1.5 text-left">
+              <label className="text-[9px] uppercase font-bold tracking-widest text-slate-500">Color</label>
+              <div className="flex gap-2">
                 {[
                   { name: "Black", hex: "000000", bg: "bg-black" },
                   { name: "Violet", hex: "8b5cf6", bg: "bg-violet-500" },
                   { name: "Emerald", hex: "10b981", bg: "bg-emerald-500" },
                   { name: "Indigo", hex: "6366f1", bg: "bg-indigo-500" },
-                  { name: "Rose", hex: "f43f5e", bg: "bg-rose-500" },
                 ].map((color) => (
                   <button
                     key={color.hex}
                     onClick={() => setQrColor(color.hex)}
-                    className={`w-6 h-6 rounded-full ${color.bg} border-2 ${qrColor === color.hex ? "border-white" : "border-transparent"} transition-all`}
+                    className={`w-5 h-5 rounded-full ${color.bg} border ${qrColor === color.hex ? "border-white" : "border-transparent"}`}
                     title={color.name}
                   />
                 ))}
               </div>
             </div>
 
-            {/* Download */}
             <button
               onClick={() => downloadQr(qrUrl.shortCode)}
-              className="mt-6 w-full bg-slate-950 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl border border-slate-800 flex items-center justify-center gap-2 text-xs transition-colors"
+              className="mt-5 w-full bg-slate-950 hover:bg-slate-800 text-white font-semibold py-2 rounded text-xs border border-slate-850 flex items-center justify-center gap-1.5"
             >
-              <Download className="w-4 h-4" />
-              Download PNG
+              <Download className="w-3.5 h-3.5" />
+              Download
             </button>
           </div>
         </div>
       )}
 
-      {/* --- Edit URL Settings Modal --- */}
+      {/* --- Edit URL Modal --- */}
       {editUrl && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 relative shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-lg w-full max-w-sm p-5 relative shadow-2xl">
             <button
               onClick={() => setEditUrl(null)}
-              className="absolute right-4 top-4 text-slate-500 hover:text-slate-300 transition-colors"
+              className="absolute right-3.5 top-3.5 text-slate-500 hover:text-slate-300"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4.5 h-4.5" />
             </button>
 
-            <h3 className="text-base font-bold text-white mb-6 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-5 flex items-center gap-1.5">
               <Edit className="w-4 h-4 text-violet-400" />
-              Edit Link Settings (/{editUrl.shortCode})
+              Edit Settings (/{editUrl.shortCode})
             </h3>
 
-            <form onSubmit={handleUpdate} className="space-y-4">
-              {/* Original URL */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Destination URL</label>
+            <form onSubmit={handleUpdate} className="space-y-4 text-left">
+              <div className="space-y-1">
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Destination URL</label>
                 <input
                   type="text"
                   value={editOriginalUrl}
                   onChange={(e) => setEditOriginalUrl(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-white text-xs focus:outline-none focus:border-violet-500"
+                  className="w-full bg-slate-950 border border-slate-900 rounded px-3 py-2 text-white text-xs focus:outline-none"
                 />
               </div>
 
-              {/* Password modification */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">New Password Gate</label>
+              <div className="space-y-1">
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Password</label>
                 <input
                   type="password"
                   value={editPassword}
@@ -638,8 +603,8 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
                     setEditClearPassword(false);
                   }}
                   disabled={editClearPassword}
-                  placeholder={editUrl.password ? "•••••••• (Password Enabled)" : "Add a password protection"}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-white placeholder-slate-600 text-xs focus:outline-none focus:border-violet-500 disabled:opacity-30"
+                  placeholder={editUrl.password ? "••••••••" : "Add passcode"}
+                  className="w-full bg-slate-950 border border-slate-900 rounded px-3 py-2 text-white placeholder-slate-700 text-xs focus:outline-none disabled:opacity-30"
                 />
                 {editUrl.password && (
                   <div className="flex items-center gap-2 mt-1">
@@ -651,18 +616,17 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
                         setEditClearPassword(e.target.checked);
                         if (e.target.checked) setEditPassword("");
                       }}
-                      className="rounded accent-violet-600 bg-slate-950 border-slate-800"
+                      className="rounded accent-violet-650 bg-slate-950 border-slate-850"
                     />
-                    <label htmlFor="clear-pwd" className="text-[10px] text-slate-400 cursor-pointer">
+                    <label htmlFor="clear-pwd" className="text-[10px] text-slate-500 cursor-pointer">
                       Remove password restriction
                     </label>
                   </div>
                 )}
               </div>
 
-              {/* Expiration date modification */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Expiry Date</label>
+              <div className="space-y-1">
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Expiry Date</label>
                 <input
                   type="date"
                   value={editExpiresAt}
@@ -672,7 +636,7 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
                     setEditExpiresAt(e.target.value);
                     setEditClearExpiresAt(false);
                   }}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-white text-xs focus:outline-none focus:border-violet-500 disabled:opacity-30"
+                  className="w-full bg-slate-950 border border-slate-900 rounded px-3 py-2 text-white text-xs focus:outline-none disabled:opacity-30"
                 />
                 {editUrl.expiresAt && (
                   <div className="flex items-center gap-2 mt-1">
@@ -684,35 +648,31 @@ export default function DashboardContainer({ user }: DashboardContainerProps) {
                         setEditClearExpiresAt(e.target.checked);
                         if (e.target.checked) setEditExpiresAt("");
                       }}
-                      className="rounded accent-violet-600 bg-slate-950 border-slate-800"
+                      className="rounded accent-violet-650 bg-slate-950 border-slate-850"
                     />
-                    <label htmlFor="clear-exp" className="text-[10px] text-slate-400 cursor-pointer">
+                    <label htmlFor="clear-exp" className="text-[10px] text-slate-500 cursor-pointer">
                       Remove link expiry date
                     </label>
                   </div>
                 )}
               </div>
 
-              {editError && <p className="text-red-400 text-xs font-medium">{editError}</p>}
+              {editError && <p className="text-red-400 text-[10px] font-medium">{editError}</p>}
 
-              <div className="flex gap-3 pt-4">
+              <div className="flex gap-2 pt-3">
                 <button
                   type="button"
                   onClick={() => setEditUrl(null)}
-                  className="w-1/2 border border-slate-800 text-slate-400 hover:text-white py-2.5 px-4 rounded-xl text-xs transition-colors"
+                  className="w-1/2 border border-slate-900 text-slate-500 hover:text-slate-300 py-2 rounded text-xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={updating}
-                  className="w-1/2 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-all shadow-lg flex items-center justify-center"
+                  className="w-1/2 bg-white hover:bg-slate-200 text-slate-950 font-semibold py-2 rounded text-xs transition-colors flex items-center justify-center"
                 >
-                  {updating ? (
-                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  ) : (
-                    "Save Changes"
-                  )}
+                  {updating ? "Saving..." : "Save"}
                 </button>
               </div>
             </form>

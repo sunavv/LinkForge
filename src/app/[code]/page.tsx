@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { recordUrlClick } from "@/lib/record";
 import PasswordForm from "@/components/PasswordForm";
 
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: Promise<{ code: string }>;
 }
